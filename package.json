@@ -1,5 +1,5 @@
 {
-  "name": "geprek-arjuna",
+  "name": "ayam-baghdad",
   "version": "0.1.0",
   "private": true,
   "workspaces": [
@@ -9,8 +9,8 @@
     "node": ">=22.12.0"
   },
   "scripts": {
-    "dev": "npm run dev --workspace @arjuna/web",
-    "dev:web": "npm run dev --workspace @arjuna/web",
+    "dev": "npm run dev --workspace @ayam-baghdad/web",
+    "dev:web": "npm run dev --workspace @ayam-baghdad/web",
     "dev:api": "php apps/server/artisan serve --host=127.0.0.1 --port=8000",
     "build": "npm run build --workspaces --if-present",
     "typecheck": "npm run typecheck --workspaces --if-present",

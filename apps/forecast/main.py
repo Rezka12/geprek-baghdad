@@ -5,7 +5,7 @@ from statistics import mean
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 
-app = FastAPI(title="Prediksi Penjualan Geprek")
+app = FastAPI(title="Prediksi Penjualan Ayam Baghdad")
 MINIMUM_DAYS = 14
 
 

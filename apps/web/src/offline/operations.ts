@@ -9,7 +9,7 @@ interface OperationsDb extends DBSchema {
 
 let database: ReturnType<typeof connect> | undefined;
 function connect() {
-  return openDB<OperationsDb>('geprek-operations', 1, {
+  return openDB<OperationsDb>('ayam-baghdad-operations', 1, {
     upgrade(db) {
       db.createObjectStore('batches', { keyPath: 'id' }).createIndex('actor', 'actor');
       db.createObjectStore('catalog');

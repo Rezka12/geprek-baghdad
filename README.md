@@ -1,6 +1,6 @@
 # Ayam Baghdad · Persediaan harian
 
-Aplikasi pencatatan pembelian, penjualan, pemakaian bahan, dan perencanaan belanja. Antarmuka mobile memakai prototipe Geprek Arjuna dan revisi laporan Ayam Baghdad sebagai acuan.
+Aplikasi pencatatan pembelian, penjualan, pemakaian bahan, dan perencanaan belanja. Antarmuka mobile mengacu pada prototipe Figma dan revisi laporan Ayam Baghdad.
 
 | Direktori | Layanan |
 | --- | --- |
@@ -26,7 +26,7 @@ Isi `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, dan `DB_PASSWORD` di `ap
 
 ```powershell
 php artisan migrate
-php artisan arjuna:user pemilik@example.com --name="Pemilik"
+php artisan baghdad:user pemilik@example.com --name="Pemilik"
 cd ../..
 npm run dev:api
 ```
@@ -85,7 +85,7 @@ Di terminal kedua, jalankan frontend demo dari direktori proyek.
 ```powershell
 $env:LARAVEL_PROXY_URL = 'http://127.0.0.1:8014'
 $env:VITE_BUSINESS_NAME = 'Ayam Baghdad (Demo)'
-npm.cmd run dev --workspace @arjuna/web -- --port 5181
+npm.cmd run dev --workspace @ayam-baghdad/web -- --port 5181
 ```
 
 Buka [Ayam Baghdad (Demo)](http://localhost:5181). Alamat ini memakai penyimpanan browser tersendiri dari alamat operasional `http://127.0.0.1:5173`. Jalankan FastAPI seperti pada panduan di atas. Semua akun berikut memakai kata sandi `BaghdadDemo!2026`.

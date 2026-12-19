@@ -4,8 +4,8 @@ use App\Models\User;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Validator;
 
-Artisan::command('arjuna:user {email} {--name=} {--role=pemilik}', function () {
-    $password = getenv('ARJUNA_INITIAL_PASSWORD') ?: $this->secret('Kata sandi');
+Artisan::command('baghdad:user {email} {--name=} {--role=pemilik}', function () {
+    $password = getenv('BAGHDAD_INITIAL_PASSWORD') ?: $this->secret('Kata sandi');
     $validator = Validator::make([
         'email' => strtolower($this->argument('email')),
         'name' => $this->option('name') ?: 'Pemilik',

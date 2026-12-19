@@ -26,7 +26,7 @@ class BackupController
 
         return response($encrypted, 200, [
             'Content-Type' => 'application/octet-stream', 'Cache-Control' => 'no-store',
-            'Content-Disposition' => 'attachment; filename=geprek-backup-'.now()->format('Ymd-His').'.arjuna',
+            'Content-Disposition' => 'attachment; filename=ayam-baghdad-backup-'.now()->format('Ymd-His').'.baghdad',
         ]);
     }
 

@@ -223,7 +223,7 @@ export function BackupPage() {
   return <Page title="Backup data" detail="Cadangkan atau pulihkan data operasional.">
     <div className="settings-layout">
       <Card className="form"><h2>Cadangkan data</h2><p className="muted text-sm">Cadangan memuat akun dan catatan operasional dalam berkas terenkripsi.</p>
-        <button className="btn primary justify-self-start" disabled={backup.busy} onClick={() => void backup.run(() => download('/backup', 'geprek-backup.arjuna'))}>Unduh cadangan</button>
+        <button className="btn primary justify-self-start" disabled={backup.busy} onClick={() => void backup.run(() => download('/backup', 'ayam-baghdad-backup.baghdad'))}>Unduh cadangan</button>
         <Feedback action={backup}/>
       </Card>
       <Card>
@@ -237,7 +237,7 @@ export function BackupPage() {
         }}>
           <h2>Pulihkan data</h2>
           <Message tone="warning">Pemulihan mengganti seluruh data operasional dan mengakhiri semua sesi.</Message>
-          <Field label="Berkas cadangan"><input type="file" name="file" accept=".arjuna" required/></Field>
+          <Field label="Berkas cadangan"><input type="file" name="file" accept=".baghdad" required/></Field>
           <Field label="Kata sandi pemilik"><input type="password" autoComplete="current-password" name="password" required/></Field>
           <label className="flex items-start gap-2 text-sm"><input name="confirm" value="1" type="checkbox" required className="mt-1"/> Saya setuju mengganti data dengan isi cadangan.</label>
           <button className="btn danger justify-self-start" disabled={restore.busy}>Pulihkan data</button>

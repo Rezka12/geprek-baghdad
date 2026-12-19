@@ -104,7 +104,7 @@ class ReportController
             return response($pdf->output(), 200, ['Content-Type' => 'application/pdf', 'Content-Disposition' => 'attachment; filename='.$filename]);
         }
 
-        $path = tempnam(sys_get_temp_dir(), 'arjuna-report-');
+        $path = tempnam(sys_get_temp_dir(), 'baghdad-report-');
         abort_unless($path, 500, 'Berkas laporan tidak dapat dibuat.');
         $writer = new Writer;
         try {
