@@ -1,0 +1,22 @@
+{
+  "name": "geprek-arjuna",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "apps/web"
+  ],
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "npm run dev --workspace @arjuna/web",
+    "dev:web": "npm run dev --workspace @arjuna/web",
+    "dev:api": "php apps/server/artisan serve --host=127.0.0.1 --port=8000",
+    "build": "npm run build --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "db:migrate:local": "php apps/server/artisan migrate"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3"
+  }
+}
