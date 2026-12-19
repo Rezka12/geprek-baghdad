@@ -7,7 +7,7 @@ import { useAuth } from './AuthProvider';
 type Sync = {
   online: boolean; batches: Batch[]; lastSync: Date | null; revision: number; busy: boolean; issue: string;
   submit: (items: Omit<TransactionInput, 'id'>[]) => Promise<string>;
-  run: () => Promise<void>; discard: (batch: Batch) => Promise<void>;
+  run: () => Promise<void>; discard: (batch: Batch) => Promise<void>; retry: (batch: Batch) => Promise<void>;
 };
 const SyncContext = createContext<Sync | null>(null);
 
@@ -66,7 +66,12 @@ function ActorSync({ actor, role, children }: { actor?: number; role?: string; c
             await putBatch({ ...batch, error: errorMessage(error) });
           }
         }
-        if (active.current) setBatches(await batchesFor(actor));
+        if (active.current) {
+          const remaining = await batchesFor(actor);
+          setBatches(remaining);
+          // Tidak ada antrean yang tertahan: perangkat tersinkron dengan server.
+          if (navigator.onLine && !remaining.some((batch) => !batch.error)) setLastSync(new Date());
+        }
       } catch {
         if (active.current) setIssue('Penyimpanan lokal tidak tersedia di browser ini.');
       } finally {
@@ -109,7 +114,7 @@ function ActorSync({ actor, role, children }: { actor?: number; role?: string; c
       remaining = (await batchesFor(actor)).find((row) => row.id === batch.id);
     }
     if (!remaining) return 'Transaksi tersimpan.';
-    return remaining.error ? 'Server menolak transaksi. Buka Sinkronisasi untuk melihat alasannya.' : 'Tersimpan di perangkat. Menunggu sinkronisasi.';
+    return remaining.error ? 'Server menolak transaksi. Buka Sinkronisasi untuk melihat alasannya.' : 'Tersimpan di perangkat. Akan dikirim otomatis saat online.';
   };
   const discard: Sync['discard'] = async (batch) => {
     if (actor !== batch.actor || !batch.error) return;
@@ -117,7 +122,13 @@ function ActorSync({ actor, role, children }: { actor?: number; role?: string; c
     setBatches(await batchesFor(actor));
   };
 
-  return <SyncContext.Provider value={{ online, batches, lastSync, revision, busy, issue, submit, run, discard }}>{children}</SyncContext.Provider>;
+  const retry: Sync['retry'] = async (batch) => {
+    if (actor !== batch.actor) return;
+    await putBatch({ ...batch, error: undefined });
+    await run();
+  };
+
+  return <SyncContext.Provider value={{ online, batches, lastSync, revision, busy, issue, submit, run, discard, retry }}>{children}</SyncContext.Provider>;
 }
 
 export function useSync() {

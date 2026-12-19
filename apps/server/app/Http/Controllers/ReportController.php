@@ -3,11 +3,9 @@
 namespace App\Http\Controllers;
 
 use Dompdf\Dompdf;
-use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Http;
 use OpenSpout\Common\Entity\Row;
 use OpenSpout\Writer\XLSX\Writer;
 
@@ -32,7 +30,7 @@ class ReportController
                 'portions' => (int) $items->where('type', 'sale')->sum('quantity'),
                 'purchases' => round($items->where('type', 'receipt')->sum(fn ($row) => $row->quantity * $row->unit_price), 2),
                 'sold_out' => $items->where('type', 'sold_out')->sortBy('sold_out_at')->values()
-                    ->map(fn ($row) => ['menu' => $row->menu, 'time' => substr($row->sold_out_at, 0, 5)])->all(),
+                    ->map(fn ($row) => ['menu' => $row->menu ?? 'Ayam (semua varian)', 'time' => substr($row->sold_out_at, 0, 5)])->all(),
             ];
         });
         $usage = $transactions->where('type', 'usage')->groupBy('date')->map(fn ($rows) => $rows->groupBy('ingredient_id'));
@@ -63,7 +61,7 @@ class ReportController
             'portions' => $summaries->sum('portions'), 'purchases' => $summaries->sum('purchases'), 'days' => $summaries,
             'usage_differences' => $differences,
             'waste' => $transactions->where('type', 'waste')->groupBy('reason')->map(fn ($rows) => [
-                'count' => $rows->count(), 'value' => round($rows->sum(fn ($row) => $row->quantity * ($row->unit_price ?? 0)), 2),
+                'count' => $rows->whereNull('corrects_id')->count(), 'value' => round($rows->sum(fn ($row) => $row->quantity * ($row->unit_price ?? 0)), 2),
                 'missing_price' => $rows->whereNull('unit_price')->count(),
                 'amounts' => $rows->groupBy('unit')->map(fn ($group) => round($group->sum('quantity'), 3)),
             ]),
@@ -124,42 +122,5 @@ class ReportController
         }
 
         return response()->download($path, $filename, ['Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'])->deleteFileAfterSend(true);
-    }
-
-    public function forecast(Request $request)
-    {
-        $input = $request->validate(['days' => 'nullable|integer|min:1|max:14']);
-        $today = today()->toDateString();
-        $history = DB::table('operational_days as d')->leftJoin('transactions as t', function ($join) {
-            $join->on('d.date', '=', 't.date')->where('t.type', 'sale');
-        })->where('d.date', '<', $today)->where('d.date', '>=', today()->subDays(180)->toDateString())
-            ->where(fn ($query) => $query->whereNotNull('d.condition')->orWhereNotNull('t.id'))
-            ->groupBy('d.date')->orderBy('d.date')->selectRaw('d.date, COALESCE(SUM(t.quantity), 0) AS portions')->get()
-            ->map(fn ($row) => ['date' => $row->date, 'portions' => (int) $row->portions]);
-        $mix = DB::table('transactions as t')->join('menus as m', 'm.id', '=', 't.menu_id')
-            ->where('t.type', 'sale')->where('m.active', true)->where('t.date', '<', $today)
-            ->where('t.date', '>=', today()->subDays(28)->toDateString())
-            ->groupBy('m.id', 'm.recipe_validated')->selectRaw('m.id, m.recipe_validated, SUM(t.quantity) AS portions')->get();
-        $recipes = DB::table('recipes as r')->join('ingredients as i', 'i.id', '=', 'r.ingredient_id')
-            ->whereIn('r.menu_id', $mix->pluck('id'))
-            ->get(['r.menu_id', 'r.quantity', 'i.id', 'i.name', 'i.unit', 'i.purchase_step', 'i.active'])->groupBy('menu_id');
-        $menuMix = $mix->map(function ($row) use ($recipes) {
-            $items = $recipes->get($row->id, collect());
-            $complete = $row->recipe_validated && $items->isNotEmpty() && $items->every(fn ($item) => $item->active);
-
-            return ['portions' => (int) $row->portions, 'recipe' => $complete
-                ? $items->map(fn ($item) => array_intersect_key((array) $item, array_flip(['id', 'name', 'unit', 'purchase_step', 'quantity'])))->all() : []];
-        });
-        try {
-            $result = Http::acceptJson()->connectTimeout(2)->timeout(5)->post(rtrim(config('services.forecast.url'), '/').'/forecast', [
-                'history' => $history->all(), 'start' => today()->addDay()->toDateString(), 'days' => $input['days'] ?? 7,
-                'menu_mix' => $menuMix->all(),
-            ]);
-        } catch (ConnectionException) {
-            abort(503, 'Layanan prediksi sedang tidak tersedia.');
-        }
-        abort_unless($result->successful(), 503, 'Layanan prediksi sedang tidak tersedia.');
-
-        return $result->json();
     }
 }

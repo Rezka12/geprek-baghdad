@@ -12,9 +12,9 @@ use Illuminate\Support\Str;
 class DemoSeeder extends Seeder
 {
     private const ACCOUNTS = [
-        'pemilik' => ['name' => 'Nadia Pratama', 'email' => 'pemilik@baghdad.test'],
-        'dapur' => ['name' => 'Rafi Hidayat', 'email' => 'dapur@baghdad.test'],
-        'kasir' => ['name' => 'Dina Lestari', 'email' => 'kasir@baghdad.test'],
+        'pemilik' => ['name' => 'Nadia Pratama', 'username' => 'pemilik', 'email' => 'pemilik@baghdad.test'],
+        'dapur' => ['name' => 'Rafi Hidayat', 'username' => 'dapur', 'email' => 'dapur@baghdad.test'],
+        'kasir' => ['name' => 'Dina Lestari', 'username' => 'toko', 'email' => 'kasir@baghdad.test'],
     ];
 
     private const INGREDIENTS = [
@@ -28,15 +28,15 @@ class DemoSeeder extends Seeder
         'tepung' => ['Tepung bumbu', 'kg', 0.5, 14500],
         'mentimun' => ['Mentimun', 'kg', 0.5, 11000],
         'serai' => ['Serai', 'kg', 0.1, 16000],
+        'keju' => ['Saus keju', 'kg', 0.5, 52000],
     ];
 
     private const BASE_RECIPE = ['ayam' => 0.185, 'beras' => 0.085, 'minyak' => 0.035, 'tepung' => 0.042, 'mentimun' => 0.04];
 
     private const MENUS = [
-        ['Geprek Baghdad Original', 'Nasi, ayam geprek, sambal bawang, dan lalapan.', 44, ['cabai_merah' => 0.018, 'bawang_putih' => 0.006]],
-        ['Geprek Sambal Ijo', 'Ayam geprek dengan sambal cabai hijau.', 24, ['cabai_hijau' => 0.023, 'bawang_merah' => 0.007]],
-        ['Geprek Sambal Matah', 'Ayam geprek dengan bawang merah dan serai.', 18, ['cabai_merah' => 0.009, 'bawang_merah' => 0.012, 'serai' => 0.004]],
-        ['Geprek Double Ayam', 'Dua potong ayam dengan sambal bawang.', 12, ['ayam' => 0.37, 'tepung' => 0.08, 'cabai_merah' => 0.026, 'bawang_putih' => 0.009]],
+        ['Ayam sambal hijau', 'Varian sambal hijau', 50, ['cabai_hijau' => 0.023, 'bawang_merah' => 0.007]],
+        ['Ayam sambal pedas manis', 'Varian sambal pedas manis', 28, ['cabai_merah' => 0.018, 'bawang_putih' => 0.006]],
+        ['Ayam saus keju', 'Varian saus keju', 16, ['keju' => 0.03]],
     ];
 
     public function run(Inventory $inventory): void
@@ -125,7 +125,7 @@ class DemoSeeder extends Seeder
             $menus[] = ['id' => $menuId, 'portions' => $basePortions, 'recipe' => $recipe, 'snapshot' => $inventory->snapshot($menuId)];
         }
         DB::table('menus')->insert([
-            'name' => 'Geprek Sambal Kecombrang', 'description' => 'Varian musiman dalam pengembangan.',
+            'name' => 'Ayam sambal matah', 'description' => 'Varian musiman dalam pengembangan.',
             'active' => false, 'recipe_validated' => false, 'created_at' => $date, 'updated_at' => $date,
         ]);
 
@@ -150,11 +150,14 @@ class DemoSeeder extends Seeder
             foreach ($menu['recipe'] as $ingredient => $amount) {
                 $theoretical[$ingredient] += $quantity * $amount;
             }
-            $sales[] = [
-                'menu_id' => $menu['id'], 'quantity' => $quantity,
-                'variant' => ['Sedang', 'Pedas', 'Sedang', 'Ekstra pedas'][$index],
-                'recipe_snapshot' => json_encode($menu['snapshot'], JSON_THROW_ON_ERROR),
-            ];
+            $morning = (int) round($quantity * 0.4);
+            foreach (['pagi' => $morning, 'siang' => $quantity - $morning] as $session => $amount) {
+                $sales[] = [
+                    'menu_id' => $menu['id'], 'quantity' => $amount, 'session' => $session,
+                    'time' => $session === 'pagi' ? '10:30' : '15:20',
+                    'recipe_snapshot' => json_encode($menu['snapshot'], JSON_THROW_ON_ERROR),
+                ];
+            }
         }
 
         $prices = [];
@@ -163,34 +166,40 @@ class DemoSeeder extends Seeder
             $prices[$ingredient] = $price + ((int) floor($offset / 7) % 3) * 500;
             $this->insertTransaction('receipt', $date, '08:15', $users['pemilik'], [
                 'ingredient_id' => $ingredients[$ingredient], 'quantity' => $quantity, 'unit_price' => $prices[$ingredient],
-                'note' => $offset < 3 && $ingredient === 'ayam' ? 'Penerimaan dari pemasok pagi.' : null,
+                'time' => '08:15', 'place' => $ingredient === 'ayam' ? 'Pemasok ayam langganan' : 'Pasar',
             ]);
             if (in_array($ingredient, ['ayam', 'beras', 'cabai_merah', 'minyak', 'tepung'], true)) {
                 $usage = $offset === 0 && $ingredient === 'cabai_merah'
                     ? $quantity + 0.12
                     : $theoretical[$ingredient] * (1 + (($offset % 5) - 1) / 100);
                 $this->insertTransaction('usage', $date, '16:05', $users['dapur'], [
-                    'ingredient_id' => $ingredients[$ingredient], 'quantity' => round($usage, 3),
+                    'ingredient_id' => $ingredients[$ingredient], 'quantity' => round($usage, 3), 'session' => 'sore', 'time' => '16:05',
                 ]);
             }
         }
 
         foreach ($sales as $index => $sale) {
-            $saleId = $this->insertTransaction('sale', $date, '15:20', $users['kasir'], $sale);
-            if ($offset === 0 && $index === 0) {
+            if ($offset === 0 && $index === 1) {
+                // Contoh koreksi: tercatat 2 potong lebih, lalu dibalik dengan entri pembalik.
+                $saleId = $this->insertTransaction('sale', $date, '15:20', $users['kasir'], ['quantity' => $sale['quantity'] + 2] + $sale);
+                $reversalId = $this->insertTransaction('sale', $date, '15:30', $users['pemilik'], [
+                    'quantity' => -2, 'corrects_id' => $saleId, 'note' => 'Entri pembalik: Rekap kasir mencatat dua pesanan batal.',
+                ] + $sale);
                 DB::table('corrections')->insert([
-                    'transaction_id' => $saleId, 'user_id' => $users['pemilik'],
+                    'transaction_id' => $saleId, 'reversal_id' => $reversalId, 'user_id' => $users['pemilik'],
                     'before' => json_encode(['quantity' => $sale['quantity'] + 2], JSON_THROW_ON_ERROR),
                     'after' => json_encode(['quantity' => $sale['quantity']], JSON_THROW_ON_ERROR),
                     'reason' => 'Rekap kasir mencatat dua pesanan batal.',
                     'created_at' => $date->copy()->setTime(15, 30),
                 ]);
+                continue;
             }
+            $this->insertTransaction('sale', $date, $sale['time'], $users['kasir'], $sale);
         }
 
         if ($offset % 3 === 0) {
             $this->insertTransaction('sold_out', $date, '15:25', $users['kasir'], [
-                'menu_id' => $menus[$offset % count($menus)]['id'],
+                'menu_id' => $offset % 9 === 0 ? null : $menus[$offset % count($menus)]['id'],
                 'sold_out_at' => ['14:35', '15:10', '15:25'][intdiv($offset, 3) % 3],
                 'note' => 'Porsi terakhir sudah terjual.',
             ]);
@@ -206,7 +215,7 @@ class DemoSeeder extends Seeder
             [$ingredient, $reason, $quantity, $note] = $waste[$offset % count($waste)];
             $this->insertTransaction('waste', $date, '16:35', $users['dapur'], [
                 'ingredient_id' => $ingredients[$ingredient], 'quantity' => $quantity, 'unit_price' => $prices[$ingredient],
-                'reason' => $reason, 'note' => $note,
+                'reason' => $reason, 'note' => $note, 'time' => '16:35',
             ]);
         }
 
@@ -216,7 +225,7 @@ class DemoSeeder extends Seeder
                 $expected = $stock[$ingredients[$ingredient]]['expected'];
                 $this->insertTransaction('count', $date, '17:00', $users['dapur'], [
                     'ingredient_id' => $ingredients[$ingredient], 'expected_quantity' => $expected,
-                    'quantity' => round(max(0, $expected + $difference), 3), 'note' => 'Penghitungan fisik setelah layanan.',
+                    'quantity' => round(max(0, $expected + $difference), 3), 'note' => 'Penghitungan fisik setelah layanan.', 'time' => '21:00',
                 ]);
             }
         }

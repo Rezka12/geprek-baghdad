@@ -11,14 +11,14 @@ class AuthController
     public function login(Request $request)
     {
         abort_unless($request->hasSession(), 419, 'Muat ulang halaman untuk memulai sesi masuk.');
-        $credentials = $request->validate(['email' => 'required|email|max:255', 'password' => 'required|string|max:72']);
-        $credentials['email'] = strtolower($credentials['email']);
+        $credentials = $request->validate(['username' => 'required|string|max:50', 'password' => 'required|string|max:72']);
+        $credentials['username'] = strtolower(trim($credentials['username']));
         if (!Auth::attempt($credentials + ['active' => true])) {
-            throw ValidationException::withMessages(['email' => 'Email atau kata sandi tidak sesuai.']);
+            throw ValidationException::withMessages(['username' => 'Username atau password tidak sesuai.']);
         }
         $request->session()->regenerate();
 
-        return $request->user()->only(['id', 'name', 'email', 'role', 'active']);
+        return $request->user()->only(['id', 'name', 'username', 'role', 'active']);
     }
 
     public function logout(Request $request)

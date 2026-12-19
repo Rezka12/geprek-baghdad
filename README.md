@@ -6,7 +6,7 @@ Aplikasi pencatatan pembelian, penjualan, pemakaian bahan, dan perencanaan belan
 | --- | --- |
 | `apps/web` | React, Vite, TypeScript, Tailwind CSS |
 | `apps/server` | Laravel 12, Sanctum, MySQL |
-| `apps/forecast` | Python dan FastAPI untuk prediksi penjualan |
+| `apps/forecast` | Tidak dipakai lagi (menu Prediksi dihapus karena tidak ada di prototype dan laporan) |
 
 ## Menjalankan di Windows
 
@@ -26,7 +26,7 @@ Isi `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, dan `DB_PASSWORD` di `ap
 
 ```powershell
 php artisan migrate
-php artisan baghdad:user pemilik@example.com --name="Pemilik"
+php artisan baghdad:user pemilik --name="Pemilik"
 cd ../..
 npm run dev:api
 ```
@@ -39,22 +39,15 @@ npm run dev:web
 
 Buka [website lokal](http://127.0.0.1:5173). Setelah masuk sebagai Pemilik, gunakan **Kelola pengguna** untuk membuat akun Petugas Dapur dan Petugas Toko. Gunakan **Kelola bahan** dan **Menu & resep** untuk mengisi data usaha. Ubah nama yang ditampilkan lewat `VITE_BUSINESS_NAME` di `apps/web/.env.local`.
 
-Di terminal ketiga, mulai layanan prediksi.
-
-```powershell
-cd apps/forecast
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m uvicorn main:app --host 127.0.0.1 --port 8001
-```
-
-`FORECAST_URL` menentukan alamat FastAPI yang diakses Laravel. Frontend memakai proxy Vite untuk `/api` dan `/sanctum` pada pengembangan lokal. Jika memasang build pada server, arahkan kedua jalur itu ke Laravel pada origin HTTPS yang sama dengan frontend, teruskan rute lain ke `index.html`, dan isi `SANCTUM_STATEFUL_DOMAINS` sesuai hostname pemasangan.
+Masuk memakai **username** (bukan email). Frontend memakai proxy Vite untuk `/api` dan `/sanctum` pada pengembangan lokal. Jika memasang build pada server, arahkan kedua jalur itu ke Laravel pada origin HTTPS yang sama dengan frontend, teruskan rute lain ke `index.html`, dan isi `SANCTUM_STATEFUL_DOMAINS` sesuai hostname pemasangan.
 
 ## Aturan operasional
 
 - Sisa bahan dihitung per hari. Pemakaian aktual per bahan diprioritaskan apabila tersedia. Resep tervalidasi menjadi dasar estimasi saat pemakaian aktual kosong. Hasil pemeriksaan fisik menyimpan selisih untuk ditinjau.
 - Daftar belanja memakai rata-rata pembelian pada hingga 14 hari sebanding, dibulatkan sesuai kelipatan pembelian. `SHOPPING_MINIMUM_DAYS` berawal dari 3. Pemilik dapat mengisi manual dan menyetujui hasilnya.
-- Prediksi memerlukan 14 hari data dan menampilkan estimasi porsi terjual. Sistem memilih rata-rata penjualan terkini atau rata-rata hari yang sama dalam sepekan berdasarkan galat pengujian historis. Perkiraan kebutuhan bahan memakai proporsi penjualan per menu, resep tervalidasi, dan kelipatan pembelian. Catatan penjualan dapat dipengaruhi kehabisan stok.
+- Ringkasan harian membandingkan pembelian per bahan dengan rata-rata hari berkondisi sama. Selisih paling banyak 5% dianggap "Sesuai".
+- Koreksi tidak mengubah transaksi lama. Sistem menambah entri pembalik sebesar selisihnya, lalu mencatat alasannya di riwayat koreksi. Koreksi berlaku untuk pembelian, pemakaian, bahan terbuang, dan penjualan.
+- Penjualan dicatat per varian dan per sesi (pagi, siang, sore, malam). Stok habis dicatat dengan satu tombol, termasuk pilihan "Ayam (semua varian)".
 - Jika koneksi terputus saat aplikasi masih terbuka, transaksi tersimpan di IndexedDB dan dikirim kembali saat koneksi pulih. Bahan atau menu harus pernah dimuat pada akun yang sama. Transaksi yang ditolak tampil di **Sinkronisasi**.
 - Backup terenkripsi dapat dipulihkan dengan kunci aplikasi yang sama. Simpan `APP_KEY` bersama konfigurasi pemasangan secara terpisah. Pemulihan mengganti data operasional dan mengakhiri sesi pengguna.
 
@@ -88,15 +81,15 @@ $env:VITE_BUSINESS_NAME = 'Ayam Baghdad (Demo)'
 npm.cmd run dev --workspace @ayam-baghdad/web -- --port 5181
 ```
 
-Buka [Ayam Baghdad (Demo)](http://localhost:5181). Alamat ini memakai penyimpanan browser tersendiri dari alamat operasional `http://127.0.0.1:5173`. Jalankan FastAPI seperti pada panduan di atas. Semua akun berikut memakai kata sandi `BaghdadDemo!2026`.
+Buka [Ayam Baghdad (Demo)](http://localhost:5181). Alamat ini memakai penyimpanan browser tersendiri dari alamat operasional `http://127.0.0.1:5173`. Semua akun berikut memakai password `BaghdadDemo!2026`.
 
-| Peran | Email |
+| Peran | Username |
 | --- | --- |
-| Pemilik | `pemilik@baghdad.test` |
-| Petugas Dapur | `dapur@baghdad.test` |
-| Petugas Toko | `kasir@baghdad.test` |
+| Pemilik | `pemilik` |
+| Petugas Dapur | `dapur` |
+| Petugas Toko | `toko` |
 
-Data mencakup 35 hari hingga tanggal seeding, resep dan harga, pembelian, pemakaian, bahan terbuang, penjualan, stok habis, opname, satu koreksi, serta daftar belanja yang disetujui untuk besok. Di **Daftar belanja**, pilih tanggal lusa untuk melihat saran pada tanggal yang belum disetujui. Riwayat tersebut dapat dipakai untuk melihat laporan PDF dan Excel serta menjalankan prediksi.
+Data mencakup 35 hari hingga tanggal seeding, resep dan harga, pembelian, pemakaian, bahan terbuang, penjualan, stok habis, opname, satu koreksi, serta daftar belanja yang disetujui untuk besok. Riwayat tersebut dapat dipakai untuk melihat laporan PDF dan Excel.
 
 Untuk melihat antrean **Sinkronisasi**, masuk sebagai Petugas Dapur, buka **Pemakaian** saat online, aktifkan **Offline** pada Network di DevTools, lalu simpan satu transaksi. Setelah kembali online, buka **Sinkronisasi** untuk memantau pengiriman.
 

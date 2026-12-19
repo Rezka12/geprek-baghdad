@@ -51,6 +51,12 @@ class BackupController
                     DB::table($table)->insert($rows);
                 }
             }
+            // Cadangan lama belum memiliki username: isi dari bagian depan email.
+            foreach (DB::table('users')->whereNull('username')->get(['id', 'email']) as $user) {
+                $base = strtolower(preg_replace('/[^a-zA-Z0-9_.]/', '', explode('@', (string) $user->email)[0])) ?: 'pengguna';
+                $taken = DB::table('users')->where('username', $base)->exists();
+                DB::table('users')->where('id', $user->id)->update(['username' => $taken ? $base.$user->id : $base]);
+            }
             DB::table('sessions')->delete();
             DB::table('password_reset_tokens')->delete();
         }, 3);

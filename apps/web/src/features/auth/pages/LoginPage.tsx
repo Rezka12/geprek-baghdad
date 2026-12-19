@@ -1,9 +1,7 @@
 import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../../app/providers/AuthProvider';
 import { matchesModule, modules, type Module } from '../../../app/modules';
-import { Brand } from '../../../components/layout/AppLayout';
-import { Button } from '../../../components/ui/Button';
-import { Input } from '../../../components/ui/Input';
+import { brand } from '../../../lib/domain';
 import { Card, Feedback, Field, useAction } from '../../../components/ui/Surface';
 
 export function LoginPage() {
@@ -18,17 +16,16 @@ export function LoginPage() {
   }
   return <main className="login-screen">
     <Card className="login-card">
-      <Brand/>
-      <div className="login-heading"><h1>Masuk</h1><p className="muted">Masuk dengan akun operasional Anda.</p></div>
+      <div className="login-heading"><h1>Masuk</h1><p className="muted">Pencatatan {brand}</p></div>
       <form className="form" onSubmit={(event) => {
         event.preventDefault();
         const form = new FormData(event.currentTarget);
-        void action.run(() => signIn(String(form.get('email')), String(form.get('password'))));
+        void action.run(() => signIn(String(form.get('username')), String(form.get('password'))));
       }}>
-        <Field label="Email"><Input type="email" name="email" autoComplete="username" required maxLength={255}/></Field>
-        <Field label="Kata sandi"><Input type="password" name="password" autoComplete="current-password" required maxLength={72}/></Field>
+        <Field label="Username"><input name="username" autoComplete="username" autoCapitalize="none" required maxLength={50}/></Field>
+        <Field label="Password"><input type="password" name="password" autoComplete="current-password" required maxLength={72}/></Field>
         <Feedback action={action}/>
-        <Button className="btn primary w-full" disabled={action.busy}>{action.busy ? 'Memeriksa…' : 'Masuk'}</Button>
+        <button className="btn primary w-full" disabled={action.busy}>{action.busy ? 'Memeriksa…' : 'Masuk'}</button>
       </form>
     </Card>
   </main>;

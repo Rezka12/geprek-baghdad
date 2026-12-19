@@ -1,24 +1,14 @@
 import { useState, type ReactNode } from 'react';
 import { ChevronRight, type LucideIcon } from 'lucide-react';
-import { Link, useOutletContext } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { errorMessage } from '../../lib/api-client';
 
-export interface SectionLinks {
-  title: string;
-  links: readonly { path: string; label: string }[];
-  activePath: string;
-}
-
 export function Page({ title, detail, actions, className, children }: { title: string; detail?: string; actions?: ReactNode; className?: string; children: ReactNode }) {
-  const section = useOutletContext<SectionLinks | null>();
   return <div className={className ? 'page ' + className : 'page'}>
     <header className="page-heading">
       <div><h1>{title}</h1>{detail && <p>{detail}</p>}</div>
       {actions && <div className="page-actions">{actions}</div>}
     </header>
-    {section && <nav className="section-tabs" aria-label={'Submenu ' + section.title}>
-      {section.links.map(({ path, label }) => <Link key={path} to={path} aria-current={path === section.activePath ? 'page' : undefined}>{label}</Link>)}
-    </nav>}
     {children}
   </div>;
 }
@@ -57,4 +47,20 @@ export function useAction() {
 }
 export function Feedback({ action }: { action: { error: string; message: string } }) {
   return <>{action.error && <Message tone="error">{action.error}</Message>}{action.message && <Message tone="success">{action.message}</Message>}</>;
+}
+
+/** Kartu menu besar dengan ikon bulat, dipakai di beranda ("Catat sekarang" / "Akses cepat"). */
+export function Tile({ to, title, detail, icon: Icon }: { to: string; title: string; detail: string; icon: LucideIcon }) {
+  return <Link className="tile" to={to}>
+    <span className="tile-icon"><Icon size={20} aria-hidden="true"/></span>
+    <strong>{title}</strong><small>{detail}</small>
+  </Link>;
+}
+/** Kartu angka ringkas di beranda. */
+export function Metric({ title, value, detail, tone }: { title: string; value: string; detail?: string; tone?: 'brand' }) {
+  return <Card className="metric">
+    <span className="metric-label">{title}</span>
+    <strong className={tone === 'brand' ? 'text-brand' : undefined}>{value}</strong>
+    {detail && <small>{detail}</small>}
+  </Card>;
 }

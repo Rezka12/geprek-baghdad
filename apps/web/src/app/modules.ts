@@ -1,7 +1,6 @@
 import {
-  Archive, ArrowLeftRight, Boxes, ChartColumn, ChefHat, ClipboardCheck, ClockAlert, CloudUpload,
-  DatabaseBackup, House, LayoutGrid, PackageOpen, ReceiptText, RotateCcw,
-  ShoppingCart, TrendingUp, Trash2, Truck, UsersRound, Utensils, type LucideIcon,
+  Archive, BookOpen, ChartColumn, ChefHat, ClipboardCheck, Clock, CloudUpload, CookingPot, House, LayoutGrid,
+  Package, ReceiptText, RefreshCw, ShoppingCart, Trash2, Truck, Undo2, UsersRound, Calculator, type LucideIcon,
 } from 'lucide-react';
 import { matchPath } from 'react-router-dom';
 import type { Role } from '../lib/domain';
@@ -16,77 +15,46 @@ export interface Module {
 
 const all = ['pemilik', 'dapur', 'kasir'] as const;
 const kitchen = ['pemilik', 'dapur'] as const;
-const cash = ['pemilik', 'kasir'] as const;
+const shop = ['pemilik', 'kasir'] as const;
 const owner = ['pemilik'] as const;
 
 export const modules = {
-  dashboard: { path: '/dashboard', title: 'Beranda', detail: 'Ringkasan harian', icon: House, roles: all },
-  inventory: { path: '/persediaan', title: 'Sisa bahan', detail: 'Stok bahan per hari', icon: Boxes, roles: kitchen },
-  receipt: { path: '/penerimaan', title: 'Pembelian', detail: 'Catat bahan diterima', icon: Truck, roles: owner },
-  usage: { path: '/pemakaian', title: 'Pemakaian', detail: 'Catat pemakaian aktual', icon: ChefHat, roles: kitchen },
-  waste: { path: '/bahan-terbuang', title: 'Bahan terbuang', detail: 'Rusak, salah olah, sisa', icon: Trash2, roles: kitchen },
-  count: { path: '/stock-opname', title: 'Stock Opname', detail: 'Hitung sisa fisik', icon: ClipboardCheck, roles: kitchen },
-  sale: { path: '/penjualan', title: 'Penjualan', detail: 'Ayam terjual per menu', icon: ReceiptText, roles: cash },
-  soldOut: { path: '/stok-habis', title: 'Stok habis', detail: 'Catat waktu stok habis', icon: ClockAlert, roles: cash },
-  shopping: { path: '/daftar-belanja', title: 'Daftar belanja', detail: 'Saran dari hari sebanding', icon: ShoppingCart, roles: owner },
-  reports: { path: '/laporan', title: 'Laporan', detail: 'Rekap dan waktu stok habis', icon: ChartColumn, roles: owner },
-  forecast: { path: '/prediksi', title: 'Prediksi penjualan', detail: 'Perkiraan dari catatan penjualan', icon: TrendingUp, roles: owner },
-  correction: { path: '/koreksi', title: 'Koreksi', detail: 'Koreksi dan riwayat perubahan', icon: RotateCcw, roles: owner },
-  ingredients: { path: '/bahan', title: 'Kelola Bahan', detail: 'Data bahan dan satuan', icon: PackageOpen, roles: kitchen },
-  menu: { path: '/menu-resep', title: 'Menu & Resep', detail: 'Resep dan biaya bahan per porsi', icon: Utensils, roles: owner },
-  users: { path: '/users', title: 'Kelola Pengguna', detail: 'Akun dan peran pengguna', icon: UsersRound, roles: owner },
-  backup: { path: '/backup', title: 'Backup', detail: 'Cadangkan dan pulihkan data', icon: Archive, roles: owner },
-  sync: { path: '/sinkronisasi', title: 'Sinkronisasi', detail: 'Transaksi yang tersimpan di perangkat', icon: CloudUpload, roles: all },
-  more: { path: '/lainnya', title: 'Lainnya', detail: 'Semua menu', icon: LayoutGrid, roles: all },
+  dashboard: { path: '/dashboard', title: 'Beranda', detail: 'Ringkasan hari ini', icon: House, roles: all },
+  summary: { path: '/ringkasan', title: 'Ringkasan harian', detail: 'Pembelian dibanding rata-rata', icon: Package, roles: owner },
+  receipt: { path: '/pembelian', title: 'Pembelian', detail: 'Catat bahan dibeli', icon: Truck, roles: owner },
+  usage: { path: '/pemakaian', title: 'Pemakaian', detail: 'Sesi produksi', icon: CookingPot, roles: kitchen },
+  waste: { path: '/bahan-terbuang', title: 'Bahan terbuang', detail: 'Rusak, salah olah', icon: Trash2, roles: kitchen },
+  count: { path: '/pemeriksaan-fisik', title: 'Pemeriksaan fisik', detail: 'Sisa bahan hari ini', icon: ClipboardCheck, roles: kitchen },
+  sale: { path: '/penjualan', title: 'Catat penjualan', detail: 'Ayam per varian', icon: ReceiptText, roles: shop },
+  soldOut: { path: '/stok-habis', title: 'Stok habis', detail: 'Catat waktu habis', icon: ClipboardCheck, roles: shop },
+  shopping: { path: '/daftar-belanja', title: 'Daftar belanja', detail: 'Saran hari sebanding', icon: ShoppingCart, roles: owner },
+  reports: { path: '/laporan', title: 'Laporan', detail: 'Rekap & waktu habis', icon: ChartColumn, roles: owner },
+  correction: { path: '/koreksi', title: 'Koreksi transaksi', detail: 'Entri pembalik', icon: Undo2, roles: owner },
+  ingredients: { path: '/bahan', title: 'Kelola bahan', detail: 'Daftar bahan baku', icon: Package, roles: kitchen },
+  menu: { path: '/menu-resep', title: 'Menu & resep', detail: 'Takaran per potong', icon: BookOpen, roles: owner },
+  cost: { path: '/biaya-per-porsi', title: 'Biaya per porsi', detail: 'Biaya bahan per potong', icon: Calculator, roles: owner },
+  users: { path: '/pengguna', title: 'Kelola pengguna', detail: 'Akun dan peran', icon: UsersRound, roles: owner },
+  backup: { path: '/backup', title: 'Backup data', detail: 'Cadangkan data', icon: Archive, roles: owner },
+  sync: { path: '/sinkronisasi', title: 'Sinkronisasi', detail: 'Transaksi di perangkat', icon: RefreshCw, roles: all },
+  more: { path: '/lainnya', title: 'Lainnya', detail: 'Semua menu', icon: LayoutGrid, roles: owner },
 } satisfies Record<string, Module>;
 
-type MenuItem = {
-  label: string;
-  icon: LucideIcon;
-  tabs: readonly { module: Module; label?: string }[];
+/** Navigasi bawah per peran, sesuai prototype. */
+export const bottomNavigation: Record<Role, Module[]> = {
+  pemilik: [modules.dashboard, modules.summary, modules.receipt, modules.more],
+  dapur: [modules.dashboard, { ...modules.usage, icon: ChefHat }, modules.waste, modules.count],
+  kasir: [modules.dashboard, modules.sale, { ...modules.soldOut, icon: Clock }],
 };
 
-export const menuItems = {
-  home: { label: 'Beranda', icon: House, tabs: [{ module: modules.dashboard }] },
-  inventory: { label: 'Persediaan', icon: Boxes, tabs: [
-    { module: modules.inventory }, { module: modules.soldOut }, { module: modules.shopping },
-  ] },
-  stock: { label: 'Transaksi Stok', icon: ArrowLeftRight, tabs: [
-    { module: modules.receipt }, { module: modules.usage }, { module: modules.waste },
-  ] },
-  count: { label: 'Stock Opname', icon: ClipboardCheck, tabs: [
-    { module: modules.count, label: 'Pemeriksaan fisik' }, { module: modules.correction },
-  ] },
-  sales: { label: 'Penjualan', icon: ReceiptText, tabs: [{ module: modules.sale }] },
-  reports: { label: 'Laporan', icon: ChartColumn, tabs: [
-    { module: modules.reports, label: 'Rekap operasional' }, { module: modules.forecast },
-  ] },
-  ingredients: { label: 'Kelola Bahan', icon: PackageOpen, tabs: [{ module: modules.ingredients }] },
-  recipes: { label: 'Menu & Resep', icon: Utensils, tabs: [{ module: modules.menu }] },
-  users: { label: 'Kelola Pengguna', icon: UsersRound, tabs: [{ module: modules.users }] },
-  backup: { label: 'Backup & Sinkronisasi', icon: DatabaseBackup, tabs: [
-    { module: modules.backup }, { module: modules.sync }, { module: modules.more },
-  ] },
-} satisfies Record<string, MenuItem>;
-
-export const navigationGroups: readonly { label: string; items: readonly MenuItem[] }[] = [
-  { label: 'Utama', items: [menuItems.home] },
-  { label: 'Operasional & Stok', items: [menuItems.inventory, menuItems.stock, menuItems.count] },
-  { label: 'Penjualan & Laporan', items: [menuItems.sales, menuItems.reports] },
-  { label: 'Master Data', items: [menuItems.ingredients, menuItems.recipes] },
-  { label: 'Pengaturan', items: [menuItems.users, menuItems.backup] },
+/** Isi halaman Lainnya (Pemilik), sesuai prototype ditambah menu yang hanya bisa dicapai dari sini. */
+export const moreGroups: { label: string; items: Module[] }[] = [
+  { label: 'Operasional', items: [modules.shopping, modules.sync] },
+  { label: 'Pemilik', items: [modules.reports, modules.correction, modules.backup] },
+  { label: 'Data master (butuh online)', items: [modules.ingredients, modules.menu, modules.cost, modules.users] },
+  { label: 'Pencatatan petugas', items: [modules.sale, modules.soldOut, modules.usage, modules.waste, modules.count] },
 ];
 
-export function navigationFor(role: Role) {
-  return navigationGroups.map((group) => ({
-    label: group.label,
-    items: group.items.map((item) => ({
-      ...item,
-      links: item.tabs.filter(({ module }) => module.roles.includes(role))
-        .map(({ module, label }) => ({ ...module, label: label ?? module.title })),
-    })).filter((item) => item.links.length),
-  })).filter((group) => group.items.length);
-}
+export const syncIcon = CloudUpload;
 
 export function matchesModule(path: string, pathname: string) {
   return Boolean(matchPath(path, pathname));

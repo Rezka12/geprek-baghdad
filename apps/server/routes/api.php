@@ -16,7 +16,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('logout', [AuthController::class, 'logout']);
 
     Route::middleware('role')->group(function () {
-        Route::get('me', fn (Request $request) => $request->user()->only(['id', 'name', 'email', 'role', 'active']));
+        Route::get('me', fn (Request $request) => $request->user()->only(['id', 'name', 'username', 'role', 'active']));
         Route::get('dashboard', [PlanningController::class, 'dashboard']);
         Route::get('transactions', [TransactionController::class, 'index']);
         Route::post('transactions', [TransactionController::class, 'store']);
@@ -26,6 +26,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('ingredients', [CatalogController::class, 'ingredient']);
         Route::put('ingredients/{id}', [CatalogController::class, 'ingredient'])->whereNumber('id');
         Route::get('inventory', [PlanningController::class, 'inventory']);
+        Route::get('summary', [PlanningController::class, 'summary']);
     });
     Route::get('sales-menus', [CatalogController::class, 'salesMenus'])->middleware('role:pemilik,kasir');
     Route::middleware('role:pemilik')->group(function () {
@@ -39,10 +40,10 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('shopping', [PlanningController::class, 'shopping']);
         Route::put('shopping', [PlanningController::class, 'approve']);
         Route::get('corrections', [TransactionController::class, 'corrections']);
+        Route::get('correctable', [TransactionController::class, 'correctable']);
         Route::patch('transactions/{id}', [TransactionController::class, 'correct'])->whereUuid('id');
         Route::get('reports', [ReportController::class, 'index']);
         Route::get('reports/export/{format}', [ReportController::class, 'export'])->whereIn('format', ['pdf', 'xlsx']);
-        Route::get('forecast', [ReportController::class, 'forecast']);
         Route::get('backup', [BackupController::class, 'download']);
         Route::post('backup/restore', [BackupController::class, 'restore']);
     });

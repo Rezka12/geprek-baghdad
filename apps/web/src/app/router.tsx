@@ -3,9 +3,9 @@ import { AppLayout, MorePage } from '../components/layout/AppLayout';
 import { Page, Message } from '../components/ui/Surface';
 import { LoginPage } from '../features/auth/pages/LoginPage';
 import { DashboardPage } from '../features/dashboard/pages/DashboardPage';
-import { InventoryPage, SalesPage, StockEntryPage, SyncPage } from '../features/operations/OperationsPages';
-import { IngredientsPage, MenusPage, UsersPage } from '../features/catalog/CatalogPages';
-import { BackupPage, CorrectionsPage, ForecastPage, ReportsPage, ShoppingPage } from '../features/owner/OwnerPages';
+import { CountPage, PurchasePage, SalesPage, SoldOutPage, SyncPage, UsagePage, WastePage } from '../features/operations/OperationsPages';
+import { CostPage, IngredientsPage, MenusPage, UsersPage } from '../features/catalog/CatalogPages';
+import { BackupPage, CorrectionsPage, ReportsPage, ShoppingPage, SummaryPage } from '../features/owner/OwnerPages';
 import { modules, type Module } from './modules';
 import { useAuth } from './providers/AuthProvider';
 import type { ReactNode } from 'react';
@@ -23,23 +23,23 @@ export const router = createBrowserRouter([
   { path: '/', element: <AppLayout/>, children: [
     { index: true, element: <Navigate to="/dashboard" replace/> },
     route(modules.dashboard, <DashboardPage/>),
-    route(modules.inventory, <InventoryPage/>),
-    route(modules.receipt, <StockEntryPage key="receipt" type="receipt"/>),
-    route(modules.usage, <StockEntryPage key="usage" type="usage"/>),
-    route(modules.waste, <StockEntryPage key="waste" type="waste"/>),
-    route(modules.count, <StockEntryPage key="count" type="count"/>),
-    route(modules.sale, <SalesPage key="sale"/>),
-    route(modules.soldOut, <SalesPage key="sold-out" soldOut/>),
+    route(modules.summary, <SummaryPage/>),
+    route(modules.receipt, <PurchasePage/>),
+    route(modules.usage, <UsagePage/>),
+    route(modules.waste, <WastePage/>),
+    route(modules.count, <CountPage/>),
+    route(modules.sale, <SalesPage/>),
+    route(modules.soldOut, <SoldOutPage/>),
     route(modules.shopping, <ShoppingPage/>),
     route(modules.reports, <ReportsPage/>),
-    route(modules.forecast, <ForecastPage/>),
     route(modules.correction, <CorrectionsPage/>),
     route(modules.ingredients, <IngredientsPage/>),
     route(modules.menu, <MenusPage/>),
+    route(modules.cost, <CostPage/>),
     route(modules.users, <UsersPage/>),
     route(modules.backup, <BackupPage/>),
     route(modules.sync, <SyncPage/>),
     route(modules.more, <MorePage/>),
-    { path: '*', element: <Page title="Halaman tidak ditemukan"><Message>Gunakan menu untuk kembali ke modul yang tersedia.</Message></Page> },
+    { path: '*', element: <Page title="Halaman tidak ditemukan"><Message>Gunakan menu untuk kembali ke halaman yang tersedia.</Message></Page> },
   ] },
 ]);

@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from '
 import { ApiError, apiClient, json, request } from '../../lib/api-client';
 import type { User } from '../../lib/domain';
 
-type Auth = { user: User | null; loading: boolean; signIn: (email: string, password: string) => Promise<void>; signOut: () => Promise<void>; clear: () => void };
+type Auth = { user: User | null; loading: boolean; signIn: (username: string, password: string) => Promise<void>; signOut: () => Promise<void>; clear: () => void };
 const AuthContext = createContext<Auth | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -18,9 +18,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => { controller.abort(); window.removeEventListener('session-ended', clear); };
   }, []);
 
-  const signIn = async (email: string, password: string) => {
+  const signIn = async (username: string, password: string) => {
     await request('/sanctum/csrf-cookie');
-    setUser(await apiClient<User>('/login', json('POST', { email, password })));
+    setUser(await apiClient<User>('/login', json('POST', { username, password })));
   };
   const signOut = async () => {
     try { await apiClient('/logout', json('POST')); }

@@ -22,7 +22,7 @@ class Inventory
     {
         return DB::table('transactions')->where('type', 'receipt')->where('date', '<=', $date)
             ->orderByDesc('date')->orderByDesc('created_at')->orderByDesc('id')
-            ->get(['ingredient_id', 'unit_price'])->unique('ingredient_id')->keyBy('ingredient_id');
+            ->whereNull('corrects_id')->get(['ingredient_id', 'unit_price', 'date'])->unique('ingredient_id')->keyBy('ingredient_id');
     }
 
     public function rows(string $date, ?int $ingredientId = null): Collection
@@ -53,17 +53,21 @@ class Inventory
     public function day(string $date): array
     {
         $rows = DB::table('transactions as t')->leftJoin('menus as m', 'm.id', '=', 't.menu_id')
-            ->where('date', $date)->get(['t.*', 'm.name as menu']);
+            ->leftJoin('users as u', 'u.id', '=', 't.user_id')
+            ->where('date', $date)->get(['t.*', 'm.name as menu', 'u.name as author']);
+        $sales = $rows->where('type', 'sale');
 
         return [
             'date' => $date,
             'condition' => DB::table('operational_days')->where('date', $date)->value('condition'),
-            'portions' => (int) $rows->where('type', 'sale')->sum('quantity'),
+            'portions' => (int) $sales->sum('quantity'),
+            'sessions' => $sales->groupBy(fn ($row) => $row->session ?? 'lainnya')->map(fn ($group) => (int) $group->sum('quantity'))->filter()->all(),
             'purchases' => round($rows->where('type', 'receipt')->sum(fn ($row) => $row->quantity * $row->unit_price), 2),
-            'waste_count' => $rows->where('type', 'waste')->count(),
+            'waste_count' => $rows->where('type', 'waste')->whereNull('corrects_id')->count(),
             'difference_count' => $rows->where('type', 'count')->filter(fn ($row) => (float) $row->quantity !== (float) $row->expected_quantity)->count(),
             'sold_out' => $rows->where('type', 'sold_out')->sortBy('sold_out_at')->values()
-                ->map(fn ($row) => ['id' => $row->id, 'menu' => $row->menu, 'time' => $row->sold_out_at])->all(),
+                ->map(fn ($row) => ['id' => $row->id, 'menu_id' => $row->menu_id, 'menu' => $row->menu ?? 'Ayam (semua varian)',
+                    'time' => substr($row->sold_out_at, 0, 5), 'author' => $row->author])->all(),
         ];
     }
 }

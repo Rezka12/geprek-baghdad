@@ -55,8 +55,13 @@ class CatalogController
             $items = $recipes->get($menu->id, collect());
             $complete = $menu->recipe_validated && $items->isNotEmpty() && $items->every(fn ($item) => $prices->has($item->ingredient_id));
 
+            $items = $items->map(fn ($item) => (array) $item + [
+                'unit_price' => $prices->has($item->ingredient_id) ? (float) $prices[$item->ingredient_id]->unit_price : null,
+                'price_date' => $prices->get($item->ingredient_id)?->date,
+            ])->values();
+
             return (array) $menu + ['recipe' => $items, 'cost' => $complete
-                ? round($items->sum(fn ($item) => $item->quantity * $prices[$item->ingredient_id]->unit_price), 2) : null];
+                ? round($items->sum(fn ($item) => $item['quantity'] * $item['unit_price']), 2) : null];
         });
     }
 
@@ -89,17 +94,17 @@ class CatalogController
 
     public function users()
     {
-        return User::orderBy('name')->get(['id', 'name', 'email', 'role', 'active']);
+        return User::orderBy('name')->get(['id', 'name', 'username', 'role', 'active']);
     }
 
     public function user(Request $request, ?int $id = null)
     {
-        $email = $request->input('email');
-        if (is_string($email)) {
-            $request->merge(['email' => strtolower($email)]);
+        $username = $request->input('username');
+        if (is_string($username)) {
+            $request->merge(['username' => strtolower(trim($username))]);
         }
         $input = $request->validate([
-            'name' => 'required|string|max:120', 'email' => ['required', 'email', 'max:255', Rule::unique('users')->ignore($id)],
+            'name' => 'required|string|max:120', 'username' => ['required', 'alpha_dash', 'max:50', Rule::unique('users')->ignore($id)],
             'role' => 'required|in:pemilik,dapur,kasir', 'active' => 'required|boolean',
             'password' => [$id ? 'nullable' : 'required', 'string', 'min:10', 'max:72'],
         ]);
@@ -113,6 +118,6 @@ class CatalogController
             DB::table('sessions')->where('user_id', $user->id)->where('id', '<>', $request->session()->getId())->delete();
         }
 
-        return $user->only(['id', 'name', 'email', 'role', 'active']);
+        return $user->only(['id', 'name', 'username', 'role', 'active']);
     }
 }
